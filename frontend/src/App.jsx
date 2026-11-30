@@ -1,5 +1,5 @@
-﻿import { useState } from 'react';
-import { ArrowUpRight, Check, ChevronRight, Circle, ExternalLink, LoaderCircle, Search, Sparkles, Youtube } from 'lucide-react';
+﻿import { useRef, useState } from 'react';
+import { ArrowUpRight, Check, ChevronLeft, ChevronRight, Circle, ExternalLink, LoaderCircle, Search, Sparkles, Youtube } from 'lucide-react';
 
 const defaultStages = [
   { id: 'search', title: 'Searching the web', detail: 'Finding trusted product roundups and reviews.' },
@@ -17,6 +17,15 @@ function App() {
   const [stages, setStages] = useState({});
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
+  const productsTrack = useRef(null);
+
+  function moveProducts(direction) {
+    const track = productsTrack.current;
+    if (!track) return;
+    const card = track.querySelector('.product-card');
+    const gap = Number.parseFloat(getComputedStyle(track).columnGap) || 0;
+    track.scrollBy({ left: direction * ((card?.getBoundingClientRect().width || track.clientWidth) + gap), behavior: 'smooth' });
+  }
 
   async function startSearch(event) {
     event.preventDefault();
@@ -76,8 +85,8 @@ function App() {
         })}</div>{status === 'error' && <div className="error-box">{error}<span>Check that the backend is running and your API keys are configured.</span></div>}</div>
 
         {best && <><div className="winner-card"><div className="winner-label"><Sparkles size={14} /> TOP PICK FOR YOU</div><h3>{best.product_name}</h3><p>{best.justification}</p>{result.youtube_link && <a className="video-link" href={result.youtube_link} target="_blank" rel="noreferrer"><Youtube size={17} /> Watch a review <ExternalLink size={14} /></a>}</div>
-          <div className="products-heading"><div><div className="eyebrow">THE SHORTLIST</div><h2>Options worth a closer look</h2></div><span>{products.length} products found</span></div>
-          <div className="product-grid">{products.map((product, i) => <article className="product-card" key={`${product.title}-${i}`}><div className="product-top"><span className="product-number">0{i + 1}</span>{product.score > 0 && <span className="score">★ {Number(product.score).toFixed(1)}</span>}</div><h3>{product.title}</h3><p>{product.content}</p><div className="pros-cons">{product.pros?.length > 0 && <div><strong>What stands out</strong>{product.pros.slice(0, 3).map((x) => <span key={x}><Check size={13} />{x}</span>)}</div>}{product.cons?.length > 0 && <div className="cons"><strong>Keep in mind</strong>{product.cons.slice(0, 2).map((x) => <span key={x}><ChevronRight size={13} />{x}</span>)}</div>}</div>{product.url && <a href={product.url} target="_blank" rel="noreferrer" className="source-link">Read original source <ArrowUpRight size={14} /></a>}</article>)}</div>
+          <div className="products-heading"><div><div className="eyebrow">THE SHORTLIST</div><h2>Options worth a closer look</h2></div><div className="carousel-controls"><span>{products.length} products found</span>{products.length > 1 && <div className="carousel-buttons"><button type="button" aria-label="Show previous products" onClick={() => moveProducts(-1)}><ChevronLeft size={19} /></button><button type="button" aria-label="Show next products" onClick={() => moveProducts(1)}><ChevronRight size={19} /></button></div>}</div></div>
+          <div className="product-grid" ref={productsTrack} aria-label="Product shortlist">{products.map((product, i) => <article className="product-card" key={`${product.title}-${i}`}><div className="product-top"><span className="product-number">0{i + 1}</span>{product.score > 0 && <span className="score">★ {Number(product.score).toFixed(1)}</span>}</div><h3>{product.title}</h3><p>{product.content}</p><div className="pros-cons">{product.pros?.length > 0 && <div><strong>What stands out</strong>{product.pros.slice(0, 3).map((x) => <span key={x}><Check size={13} />{x}</span>)}</div>}{product.cons?.length > 0 && <div className="cons"><strong>Keep in mind</strong>{product.cons.slice(0, 2).map((x) => <span key={x}><ChevronRight size={13} />{x}</span>)}</div>}</div>{product.url && <a href={product.url} target="_blank" rel="noreferrer" className="source-link">Read original source <ArrowUpRight size={14} /></a>}</article>)}</div>
           {comparisons.length > 0 && <details className="comparison-details"><summary>See detailed comparisons</summary><div className="comparison-list">{comparisons.map((item) => <article key={item.product_name}><strong>{item.product_name}</strong><p>{item.reviews_summary}</p><div className="rating-row">{Object.entries(item.ratings_comparison || {}).map(([name, value]) => <span key={name}>{name.replaceAll('_', ' ')} <b>{value}/5</b></span>)}</div></article>)}</div></details>}
         </>}
       </section>}
