@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: shopgent-api
+    runtime: python
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn shopgent.api:app --host 0.0.0.0 --port $PORT --workers 2
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: PYTHON_VERSION
+        value: 3.12.11
+      - key: CORS_ORIGINS
+        sync: false
